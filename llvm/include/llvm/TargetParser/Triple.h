@@ -349,7 +349,8 @@ public:
     Firmware,
     QURT,
     H2,
-    LastOSType = H2
+    Xrs, // xrs, a RISC-V microkernel system
+    LastOSType = Xrs
   };
   enum EnvironmentType {
     UnknownEnvironment,
@@ -854,6 +855,9 @@ public:
   bool isOSAIX() const { return getOS() == Triple::AIX; }
 
   bool isOSSerenity() const { return getOS() == Triple::Serenity; }
+
+  /// Tests whether the OS is xrs.
+  bool isOSXrs() const { return getOS() == Triple::Xrs; }
 
   /// Tests whether the OS is QURT.
   bool isOSQurt() const { return getOS() == Triple::QURT; }

@@ -1410,6 +1410,15 @@ TEST(TripleTest, ParsedIDs) {
   EXPECT_EQ(Triple::Serenity, T.getOS());
   EXPECT_EQ(Triple::UnknownEnvironment, T.getEnvironment());
 
+  T = Triple("riscv64-unknown-xrs");
+  EXPECT_EQ(Triple::riscv64, T.getArch());
+  EXPECT_EQ(Triple::UnknownVendor, T.getVendor());
+  EXPECT_EQ(Triple::Xrs, T.getOS());
+  EXPECT_TRUE(T.isOSXrs());
+  EXPECT_EQ(Triple::UnknownEnvironment, T.getEnvironment());
+  EXPECT_TRUE(T.isOSBinFormatELF());
+  EXPECT_EQ("riscv64-unknown-xrs", T.normalize());
+
   T = Triple("aarch64-unknown-linux-pauthtest");
   EXPECT_EQ(Triple::aarch64, T.getArch());
   EXPECT_EQ(Triple::UnknownVendor, T.getVendor());
