@@ -194,6 +194,13 @@ void __clear_cache(void *start, void *end) {
                    : "=r"(start_reg)
                    : "r"(start_reg), "r"(end_reg), "r"(flags), "r"(syscall_nr));
   assert(start_reg == 0 && "Cache flush syscall failed.");
+#elif defined(__riscv) && defined(__xrs__)
+  // The kernel of xrs makes every hart run fence.i when a page that was
+  // written becomes executable (mprotect, mmap). Code rewritten in place in
+  // a page that stays executable is seen by this hart only.
+  (void)start;
+  (void)end;
+  __asm__ volatile("fence.i" ::: "memory");
 #elif defined(__riscv) && defined(__OpenBSD__)
   struct riscv_sync_icache_args arg;
 
