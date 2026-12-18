@@ -154,8 +154,10 @@ void RISCVTargetInfo::getTargetDefines(const LangOptions &Opts,
   unsigned MinVLen = ISAInfo->getMinVLen();
   unsigned MaxELen = ISAInfo->getMaxELen();
   unsigned MaxELenFp = ISAInfo->getMaxELenFp();
+  // The default of the backend: medium on xrs, which links programs above
+  // 2 GiB (RISCVTargetMachine).
   if (CodeModel == "default")
-    CodeModel = "small";
+    CodeModel = getTriple().isOSXrs() ? "medium" : "small";
 
   if (CodeModel == "small")
     Builder.defineMacro("__riscv_cmodel_medlow");

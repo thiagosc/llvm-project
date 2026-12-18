@@ -163,6 +163,13 @@ static Reloc::Model getEffectiveRelocModel(const Triple &TT,
   return RM.value_or(Reloc::Static);
 }
 
+// xrs links programs at 0x20_0000_0000, above the 2 GiB that the small code
+// model (medlow) reaches, and does not run them position independent: its
+// default is the medium code model (medany).
+static CodeModel::Model getDefaultCodeModel(const Triple &TT) {
+  return TT.isOSXrs() ? CodeModel::Medium : CodeModel::Small;
+}
+
 static std::unique_ptr<TargetLoweringObjectFile> createTLOF(const Triple &TT) {
   if (TT.isOSBinFormatMachO())
     return std::make_unique<RISCVMachOTargetObjectFile>();
@@ -178,7 +185,7 @@ RISCVTargetMachine::RISCVTargetMachine(const Target &T, const Triple &TT,
     : CodeGenTargetMachineImpl(
           T, TT.computeDataLayout(Options.MCOptions.getABIName()), TT, CPU, FS,
           Options, getEffectiveRelocModel(TT, RM),
-          getEffectiveCodeModel(CM, CodeModel::Small), OL),
+          getEffectiveCodeModel(CM, getDefaultCodeModel(TT)), OL),
       TLOF(createTLOF(TT)) {
   initAsmInfo();
 
