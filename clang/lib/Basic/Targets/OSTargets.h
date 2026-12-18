@@ -1139,6 +1139,31 @@ public:
   }
 };
 
+// xrs target: a POSIX system on a microkernel, with musl as its C library.
+// It is not Linux: __linux__ stays undefined, so programs take their portable
+// paths.
+template <typename Target>
+class LLVM_LIBRARY_VISIBILITY XrsTargetInfo : public OSTargetInfo<Target> {
+protected:
+  void getOSDefines(const LangOptions &Opts, const llvm::Triple &Triple,
+                    MacroBuilder &Builder) const override {
+    DefineStd(Builder, "unix", Opts);
+    Builder.defineMacro("__xrs__");
+    if (Opts.POSIXThreads)
+      Builder.defineMacro("_REENTRANT");
+    // libc++ relies on the extensions of the C library, as on Linux.
+    if (Opts.CPlusPlus)
+      Builder.defineMacro("_GNU_SOURCE");
+  }
+
+public:
+  XrsTargetInfo(const llvm::Triple &Triple, const TargetOptions &Opts)
+      : OSTargetInfo<Target>(Triple, Opts) {
+    // musl's wint_t.
+    this->WIntType = TargetInfo::UnsignedInt;
+  }
+};
+
 } // namespace targets
 } // namespace clang
 #endif // LLVM_CLANG_LIB_BASIC_TARGETS_OSTARGETS_H
