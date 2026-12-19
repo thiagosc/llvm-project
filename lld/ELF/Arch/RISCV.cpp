@@ -666,6 +666,12 @@ void RISCV::relocate(uint8_t *loc, const Relocation &rel, uint64_t val) const {
     write16le(loc, val);
     return;
   case R_RISCV_SET32:
+    // Like the narrower R_RISCV_SET*, not checked: it is usually paired with
+    // an R_RISCV_SUB32 (e.g. DW_CFA_advance_loc4 in .eh_frame, for a function
+    // larger than 64 KiB), and the difference fits even when the address it
+    // sets first does not (code linked above 4 GiB).
+    write32le(loc, val);
+    return;
   case R_RISCV_32_PCREL:
   case R_RISCV_PLT32:
   case R_RISCV_GOT32_PCREL:
